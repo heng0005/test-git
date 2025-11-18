@@ -1,327 +1,280 @@
+Here is a completely different design. This one uses a **Top Navigation Layout** (instead of a sidebar) and features a **"Glassmorphism" Dark Theme**.
+
+This style is very popular for modern SaaS, Crypto, or Gaming dashboards because it uses semi-transparent cards over a gradient background to create a "frosted glass" effect.
+
+Save this as an `.html` file (e.g., `glass_dashboard.html`).
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern Analytics Dashboard</title>
-    
+    <title>Glassmorphism Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        /* --- VARIABLES & RESET --- */
-        :root {
-            --primary-color: #2563eb;       /* Bright Blue */
-            --secondary-color: #64748b;     /* Slate Grey */
-            --bg-color: #f1f5f9;            /* Light Grey BG */
-            --card-bg: #ffffff;             /* White Cards */
-            --sidebar-bg: #1e293b;          /* Dark Slate Sidebar */
-            --text-light: #f8fafc;
-            --text-dark: #0f172a;
-            --success: #10b981;
-            --danger: #ef4444;
-        }
+        /* --- RESET & FONTS --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        
         body {
-            display: flex;
-            background-color: var(--bg-color);
-            height: 100vh;
-            overflow: hidden; /* Prevent double scrollbars */
-        }
-
-        /* --- SIDEBAR --- */
-        .sidebar {
-            width: 260px;
-            background-color: var(--sidebar-bg);
-            color: var(--text-light);
-            display: flex;
-            flex-direction: column;
-            transition: 0.3s;
-        }
-
-        .brand {
-            font-size: 24px;
-            font-weight: bold;
-            text-align: center;
-            padding: 30px 0;
-            border-bottom: 1px solid #334155;
-            letter-spacing: 1px;
-        }
-        .brand span { color: var(--primary-color); }
-
-        .menu { padding: 20px; flex: 1; }
-        
-        .menu a {
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-            color: #94a3b8;
-            padding: 15px;
-            margin-bottom: 8px;
-            border-radius: 8px;
-            transition: 0.3s;
-            font-size: 15px;
-        }
-
-        .menu a:hover, .menu a.active {
-            background-color: var(--primary-color);
+            /* Deep gradient background to make the glass effect pop */
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
             color: white;
-            transform: translateX(5px);
+            padding: 20px;
         }
 
-        .menu a span { margin-right: 15px; } /* Icon placeholder space */
-
-        /* --- MAIN CONTENT --- */
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            padding: 20px 40px;
+        /* --- GLASSMORPHISM BASE CLASS --- */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
         }
 
-        /* Header */
-        header {
+        /* --- NAVIGATION (TOP) --- */
+        nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 40px;
-            padding-top: 10px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
         }
-        .header-title h2 { color: var(--text-dark); font-size: 28px; }
-        .header-title p { color: var(--secondary-color); font-size: 14px; }
-        
-        .user-profile {
+
+        .logo { font-size: 22px; font-weight: bold; letter-spacing: 2px; }
+        .logo span { color: #ff00cc; } /* Neon Pink Accent */
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: white; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        .profile {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 10px;
         }
-        .avatar {
-            width: 45px;
-            height: 45px;
-            background-color: #cbd5e1;
+        .profile img {
+            width: 35px;
+            height: 35px;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: var(--text-dark);
+            border: 2px solid #ff00cc;
         }
 
-        /* KPI Cards Grid */
-        .cards {
+        /* --- GRID LAYOUT --- */
+        .grid-container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto auto;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
-        .card {
-            background-color: var(--card-bg);
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            border-left: 5px solid var(--primary-color);
-        }
-
-        .card h3 { font-size: 14px; color: var(--secondary-color); text-transform: uppercase; margin-bottom: 10px; }
-        .card .value { font-size: 28px; font-weight: bold; color: var(--text-dark); margin-bottom: 5px; }
-        .card .stat { font-size: 13px; font-weight: 600; }
-        .stat.up { color: var(--success); }
-        .stat.down { color: var(--danger); }
-
-        /* Charts Section */
-        .charts-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr; /* 2/3 width for main chart, 1/3 for secondary */
-            gap: 25px;
-            margin-bottom: 40px;
-        }
-        .chart-container {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }
-
-        /* Table Section */
-        .table-container {
-            background: var(--card-bg);
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }
-        .table-container h3 { margin-bottom: 20px; color: var(--text-dark); }
-
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; padding: 15px; border-bottom: 2px solid #f1f5f9; color: var(--secondary-color); font-size: 14px; }
-        td { padding: 15px; border-bottom: 1px solid #f1f5f9; color: var(--text-dark); font-size: 14px; }
-        tr:last-child td { border-bottom: none; }
+        /* --- WIDGET STYLES --- */
+        .widget { padding: 20px; }
         
-        .status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .status.completed { background: #dcfce7; color: #166534; }
-        .status.pending { background: #fef9c3; color: #854d0e; }
+        .widget h3 {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
 
-        /* Responsive tweak */
+        /* KPI Cards (Top Row) */
+        .card-kpi { grid-column: span 1; }
+        .kpi-value { font-size: 32px; font-weight: 700; margin-bottom: 5px; }
+        .kpi-sub { font-size: 12px; }
+        .green { color: #00ff88; }
+        .red { color: #ff4b4b; }
+
+        /* Big Chart (Middle) */
+        .chart-section {
+            grid-column: span 3;
+            height: 400px;
+        }
+
+        /* Side List (Right) */
+        .list-section {
+            grid-column: span 1;
+            height: 400px;
+            overflow: hidden;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 13px;
+        }
+        .list-item:last-child { border-bottom: none; }
+        .list-icon {
+            width: 30px; height: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 10px;
+        }
+
+        /* Responsive */
         @media (max-width: 900px) {
-            .charts-grid { grid-template-columns: 1fr; }
-            .sidebar { width: 70px; }
-            .menu a span { margin-right: 0; }
-            .menu a { justify-content: center; padding: 15px 0; }
-            .menu-text { display: none; }
-            .brand { font-size: 14px; }
+            .grid-container { grid-template-columns: 1fr; }
+            .card-kpi, .chart-section, .list-section { grid-column: span 1; }
+            nav { flex-direction: column; gap: 15px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="sidebar">
-        <div class="brand">DASH<span>BOARD</span></div>
-        <nav class="menu">
-            <a href="#" class="active"><span>🏠</span> <span class="menu-text">Overview</span></a>
-            <a href="#"><span>📊</span> <span class="menu-text">Analytics</span></a>
-            <a href="#"><span>🛍️</span> <span class="menu-text">Products</span></a>
-            <a href="#"><span>👥</span> <span class="menu-text">Customers</span></a>
-            <a href="#"><span>⚙️</span> <span class="menu-text">Settings</span></a>
-        </nav>
-    </div>
+    <nav class="glass">
+        <div class="logo">NEXUS<span>UI</span></div>
+        <div class="nav-links">
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">Wallet</a>
+            <a href="#">Market</a>
+            <a href="#">Exchange</a>
+        </div>
+        <div class="profile">
+            <span>Alex.eth</span>
+            <img src="https://via.placeholder.com/35/ff00cc/ffffff?text=A" alt="Profile">
+        </div>
+    </nav>
 
-    <div class="main-content">
-        
-        <header>
-            <div class="header-title">
-                <h2>Welcome back, Admin</h2>
-                <p>Here is your daily performance report.</p>
+    <div class="grid-container">
+
+        <div class="widget glass card-kpi">
+            <h3>Portfolio Balance</h3>
+            <div class="kpi-value">$24,500.00</div>
+            <div class="kpi-sub green">▲ +4.2% (24h)</div>
+        </div>
+
+        <div class="widget glass card-kpi">
+            <h3>Total Profit</h3>
+            <div class="kpi-value">$8,210.50</div>
+            <div class="kpi-sub green">▲ +12.5% (All time)</div>
+        </div>
+
+        <div class="widget glass card-kpi">
+            <h3>Active Orders</h3>
+            <div class="kpi-value">14</div>
+            <div class="kpi-sub" style="color: #ccc;">Pending execution</div>
+        </div>
+
+        <div class="widget glass card-kpi">
+            <h3>Market Cap</h3>
+            <div class="kpi-value">$1.2T</div>
+            <div class="kpi-sub red">▼ -0.8% (Global)</div>
+        </div>
+
+        <div class="widget glass chart-section">
+            <h3>Market Performance (ETH/USD)</h3>
+            <div style="height: 320px; width: 100%;">
+                <canvas id="mainChart"></canvas>
             </div>
-            <div class="user-profile">
-                <div style="text-align: right;">
-                    <div style="font-weight: bold; font-size: 14px;">John Doe</div>
-                    <div style="font-size: 12px; color: var(--secondary-color);">Super Admin</div>
+        </div>
+
+        <div class="widget glass list-section">
+            <h3>Recent Transactions</h3>
+            
+            <div class="list-item">
+                <div style="display:flex; align-items:center;">
+                    <div class="list-icon">₿</div>
+                    <div>
+                        <div>Bitcoin Buy</div>
+                        <div style="color:gray; font-size:11px;">Today, 10:23 AM</div>
+                    </div>
                 </div>
-                <div class="avatar">JD</div>
+                <div class="green">+$450.00</div>
             </div>
-        </header>
 
-        <div class="cards">
-            <div class="card">
-                <h3>Total Sales</h3>
-                <div class="value">$120,450</div>
-                <div class="stat up">▲ 12% Since last month</div>
+            <div class="list-item">
+                <div style="display:flex; align-items:center;">
+                    <div class="list-icon">Ξ</div>
+                    <div>
+                        <div>Ethereum Sell</div>
+                        <div style="color:gray; font-size:11px;">Yesterday</div>
+                    </div>
+                </div>
+                <div class="red">-$120.00</div>
             </div>
-            <div class="card">
-                <h3>Total Orders</h3>
-                <div class="value">3,450</div>
-                <div class="stat up">▲ 5% Since last month</div>
-            </div>
-            <div class="card">
-                <h3>Bounce Rate</h3>
-                <div class="value">42.5%</div>
-                <div class="stat down">▼ 2% Since last month</div>
-            </div>
-            <div class="card">
-                <h3>Active Users</h3>
-                <div class="value">1,205</div>
-                <div class="stat up">▲ 18% Since last month</div>
-            </div>
-        </div>
 
-        <div class="charts-grid">
-            <div class="chart-container">
-                <canvas id="salesChart"></canvas>
+            <div class="list-item">
+                <div style="display:flex; align-items:center;">
+                    <div class="list-icon">$</div>
+                    <div>
+                        <div>USDT Transfer</div>
+                        <div style="color:gray; font-size:11px;">Oct 21</div>
+                    </div>
+                </div>
+                <div style="color:white;">$1,000.00</div>
             </div>
-            <div class="chart-container">
-                <canvas id="trafficChart"></canvas>
-            </div>
-        </div>
 
-        <div class="table-container">
-            <h3>Recent Orders</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Order ID</th>
-                        <th>Customer</th>
-                        <th>Date</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>#95831</td>
-                        <td>Alice Johnson</td>
-                        <td>Oct 24, 2024</td>
-                        <td>$145.00</td>
-                        <td><span class="status completed">Completed</span></td>
-                    </tr>
-                    <tr>
-                        <td>#95832</td>
-                        <td>Mark Smith</td>
-                        <td>Oct 24, 2024</td>
-                        <td>$950.00</td>
-                        <td><span class="status pending">Pending</span></td>
-                    </tr>
-                    <tr>
-                        <td>#95833</td>
-                        <td>Shao Lin</td>
-                        <td>Oct 23, 2024</td>
-                        <td>$320.00</td>
-                        <td><span class="status completed">Completed</span></td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="list-item">
+                <div style="display:flex; align-items:center;">
+                    <div class="list-icon">S</div>
+                    <div>
+                        <div>Solana Buy</div>
+                        <div style="color:gray; font-size:11px;">Oct 19</div>
+                    </div>
+                </div>
+                <div class="green">+$340.50</div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button style="background: #ff00cc; border: none; color: white; padding: 8px 16px; border-radius: 20px; cursor: pointer;">View All</button>
+            </div>
         </div>
 
     </div>
 
     <script>
-        // Sales Line Chart
-        const ctx1 = document.getElementById('salesChart').getContext('2d');
-        new Chart(ctx1, {
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        
+        // Create a neon gradient for the line
+        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(255, 0, 204, 0.5)'); // Pink
+        gradient.addColorStop(1, 'rgba(255, 0, 204, 0)');   // Transparent
+
+        new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
                 datasets: [{
-                    label: 'Revenue ($)',
-                    data: [12000, 19000, 3000, 5000, 20000, 30000],
-                    borderColor: '#2563eb',
-                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                    borderWidth: 2,
+                    label: 'Value',
+                    data: [65, 59, 80, 81, 56, 95, 110],
+                    borderColor: '#ff00cc', // Neon Pink Line
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#ffffff',
                     fill: true,
-                    tension: 0.4
+                    tension: 0.4 // Smooth curves
                 }]
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
-                    title: { display: true, text: 'Revenue Overview' },
                     legend: { display: false }
-                }
-            }
-        });
-
-        // Traffic Doughnut Chart
-        const ctx2 = document.getElementById('trafficChart').getContext('2d');
-        new Chart(ctx2, {
-            type: 'doughnut',
-            data: {
-                labels: ['Desktop', 'Mobile', 'Tablet'],
-                datasets: [{
-                    data: [60, 30, 10],
-                    backgroundColor: [
-                        '#2563eb', // Blue
-                        '#10b981', // Green
-                        '#64748b'  // Grey
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    title: { display: true, text: 'Device Traffic' },
-                    legend: { position: 'bottom' }
+                },
+                scales: {
+                    x: { 
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    },
+                    y: { 
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    }
                 }
             }
         });
@@ -329,3 +282,4 @@
 
 </body>
 </html>
+```
